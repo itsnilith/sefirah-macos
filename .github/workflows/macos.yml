@@ -27,9 +27,11 @@ jobs:
       - name: Publish app bundle
         working-directory: src
         run: |
+          dotnet restore Sefirah/Sefirah.csproj \
+            -p:TargetFrameworks=net10.0-desktop -r '${{ matrix.rid }}'
           dotnet publish Sefirah/Sefirah.csproj -c Release -f net10.0-desktop \
             -r '${{ matrix.rid }}' -p:TargetFrameworks=net10.0-desktop \
-            -p:PackageFormat=app -p:PublishTrimmed=false
+            -p:PackageFormat=app -p:PublishTrimmed=false --no-restore
       - name: Check and archive app bundle
         working-directory: src
         run: |
