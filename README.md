@@ -48,17 +48,17 @@ Support for linux is limited. Some features may not available on Linux that are 
 ### macOS App (preview)
 
 The `macos` branch uses the shared Uno desktop app with its native AppKit host.
-Download the build artifact for `osx-arm64` (Apple silicon) or `osx-x64` (Intel)
+Download the `Sefirah-osx-arm64` build artifact for Apple silicon (M1 and newer)
 from the [macOS build workflow](https://github.com/itsnilith/sefirah-macos/actions/workflows/macos.yml).
 The bundles are development builds and are not notarized.
 
 To publish locally on a Mac with the .NET 10 SDK and Xcode command-line tools installed,
-run this from `src` (replace `osx-arm64` with `osx-x64` for Intel):
+run this from `src`:
 
 ```sh
 dotnet publish Sefirah/Sefirah.csproj -c Release -f net10.0-desktop \
   -r osx-arm64 -p:TargetFrameworks=net10.0-desktop \
-  --self-contained true -p:PackageFormat=app -p:PublishTrimmed=false
+  --self-contained true -p:Optimize=true -p:PublishTrimmed=false -p:PackageFormat=app
 ```
 
 The `.app` is in `Sefirah/bin/Release/net10.0-desktop/osx-arm64/publish`.

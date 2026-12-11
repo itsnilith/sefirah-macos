@@ -8,17 +8,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   package:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            rid: osx-arm64
-          - runner: macos-15-intel
-            rid: osx-x64
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-26
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -27,25 +24,23 @@ jobs:
       - name: Publish app bundle
         working-directory: src
         run: |
-          dotnet restore Sefirah/Sefirah.csproj \
-            -p:TargetFrameworks=net10.0-desktop -r '${{ matrix.rid }}' \
-            -p:SelfContained=true
           dotnet publish Sefirah/Sefirah.csproj -c Release -f net10.0-desktop \
-            -r '${{ matrix.rid }}' -p:TargetFrameworks=net10.0-desktop \
-            --self-contained true -p:PackageFormat=app -p:PublishTrimmed=false --no-restore
+            -r osx-arm64 -p:TargetFrameworks=net10.0-desktop \
+            --self-contained true -p:Optimize=true -p:PublishTrimmed=false \
+            -p:PackageFormat=app -o "$RUNNER_TEMP/sefirah-publish"
       - name: Check and archive app bundle
-        working-directory: src
         run: |
           shopt -s nullglob
-          bundles=(Sefirah/bin/Release/net10.0-desktop/'${{ matrix.rid }}'/publish/*.app)
+          bundles=("$RUNNER_TEMP/sefirah-publish/"*.app)
           test "${#bundles[@]}" -eq 1
           bundle="${bundles[0]}"
           plutil -lint "$bundle/Contents/Info.plist"
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Contents/Info.plist")
           test -x "$bundle/Contents/MacOS/$executable"
-          ditto -c -k --keepParent "$bundle" "$RUNNER_TEMP/Sefirah-${{ matrix.rid }}.zip"
+          lipo -verify_arch arm64 "$bundle/Contents/MacOS/$executable"
+          ditto -c -k --keepParent "$bundle" "$RUNNER_TEMP/Sefirah-osx-arm64.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: Sefirah-${{ matrix.rid }}
-          path: ${{ runner.temp }}/Sefirah-${{ matrix.rid }}.zip
+          name: Sefirah-osx-arm64
+          path: ${{ runner.temp }}/Sefirah-osx-arm64.zip
           if-no-files-found: error
