@@ -32,6 +32,9 @@ public class SftpFeature(
 
         _sessions[device.Id] = new DeviceSession(device.Address, info);
 
+        if (OperatingSystem.IsMacOS())
+            return;
+
         var preferSshfs = ShouldPreferSshfs();
         if (preferSshfs)
         {

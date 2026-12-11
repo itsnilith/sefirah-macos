@@ -10,6 +10,12 @@ public sealed partial class PowerAction
         var kind = item.Get<PowerSettings>().Kind;
         var logger = Ioc.Default.GetRequiredService<ILogger>();
 
+        if (!OperatingSystem.IsLinux())
+        {
+            logger.Warn($"Power action {kind} is not supported on this desktop platform.");
+            return Task.CompletedTask;
+        }
+
         return Task.Run(() =>
         {
             try

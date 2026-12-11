@@ -21,6 +21,9 @@ public class NotificationHandler(
 
     private async Task<bool> EnsureInitializedAsync()
     {
+        if (!OperatingSystem.IsLinux())
+            return false;
+
         if (_isInitialized && _notifications != null)
             return true;
 

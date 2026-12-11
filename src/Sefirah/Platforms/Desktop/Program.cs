@@ -12,6 +12,16 @@ internal class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (OperatingSystem.IsMacOS())
+        {
+            UnoPlatformHostBuilder.Create()
+                .App(() => new App())
+                .UseMacOS()
+                .Build()
+                .Run();
+            return;
+        }
+
         DBusConnection? connection = null;
         InstanceHandler? handler = null;
         var shouldRedirect = false;

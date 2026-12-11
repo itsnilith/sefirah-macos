@@ -45,6 +45,31 @@ Support for linux is limited. Some features may not available on Linux that are 
 
 ## Installation
 
+### macOS App (preview)
+
+The `macos` branch uses the shared Uno desktop app with its native AppKit host.
+Download the build artifact for `osx-arm64` (Apple silicon) or `osx-x64` (Intel)
+from the [macOS build workflow](https://github.com/itsnilith/sefirah-macos/actions/workflows/macos.yml).
+The bundles are development builds and are not notarized.
+
+To publish locally on a Mac with the .NET 10 SDK and Xcode command-line tools installed,
+run this from `src` (replace `osx-arm64` with `osx-x64` for Intel):
+
+```sh
+dotnet publish Sefirah/Sefirah.csproj -c Release -f net10.0-desktop \
+  -r osx-arm64 -p:TargetFrameworks=net10.0-desktop \
+  -p:PackageFormat=app -p:PublishTrimmed=false
+```
+
+The `.app` is in `Sefirah/bin/Release/net10.0-desktop/osx-arm64/publish`.
+Use the existing Sefirah Android app on the same network and initiate pairing
+from Android. If macOS asks for local network access, allow it for Sefirah.
+
+The preview reuses shared pairing, clipboard, file transfers, and messaging.
+System notification banners, system media and volume controls, Bluetooth calls,
+power actions, menu-bar integration, and automatic phone storage mounts are not
+available on macOS. SFTP browsing requires an app registered to open `sftp:` links.
+
 ### Windows App
 <p align="left">
   <!-- Store Badge -->
