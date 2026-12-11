@@ -58,7 +58,7 @@ run this from `src` (replace `osx-arm64` with `osx-x64` for Intel):
 ```sh
 dotnet publish Sefirah/Sefirah.csproj -c Release -f net10.0-desktop \
   -r osx-arm64 -p:TargetFrameworks=net10.0-desktop \
-  -p:PackageFormat=app -p:PublishTrimmed=false
+  --self-contained true -p:PackageFormat=app -p:PublishTrimmed=false
 ```
 
 The `.app` is in `Sefirah/bin/Release/net10.0-desktop/osx-arm64/publish`.
