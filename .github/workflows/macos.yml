@@ -37,7 +37,7 @@ jobs:
           plutil -lint "$bundle/Contents/Info.plist"
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Contents/Info.plist")
           test -x "$bundle/Contents/MacOS/$executable"
-          lipo -verify_arch arm64 "$bundle/Contents/MacOS/$executable"
+          lipo "$bundle/Contents/MacOS/$executable" -verify_arch arm64
           ditto -c -k --keepParent "$bundle" "$RUNNER_TEMP/Sefirah-osx-arm64.zip"
       - uses: actions/upload-artifact@v4
         with:
