@@ -138,6 +138,9 @@ public partial class App : Application
                 // Navigate to main page
                 rootFrame.Navigate(typeof(MainPage), null, new SuppressNavigationTransitionInfo());
             }
+
+            if (OperatingSystem.IsMacOS() && Environment.GetEnvironmentVariable("SEFIRAH_SMOKE_TEST") == "1")
+                Console.WriteLine("Sefirah startup complete");
         }
     }
 

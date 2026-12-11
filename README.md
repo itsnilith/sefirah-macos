@@ -48,9 +48,12 @@ Support for linux is limited. Some features may not available on Linux that are 
 ### macOS App (preview)
 
 The `macos` branch uses the shared Uno desktop app with its native AppKit host.
-Download the `Sefirah-osx-arm64` build artifact for Apple silicon (M1 and newer)
-from the [macOS build workflow](https://github.com/itsnilith/sefirah-macos/actions/workflows/macos.yml).
-The bundles are development builds and are not notarized.
+Download `Sefirah-macOS-arm64.pkg` for Apple silicon (M1 and newer) from
+[GitHub Releases](https://github.com/itsnilith/sefirah-macos/releases).
+Open the package to install `Sefirah.app` in `/Applications`. The preview uses
+an ad-hoc app signature and has no Apple notarization. If macOS blocks the
+package, open System Settings → Privacy & Security and use Open Anyway for
+the installer you downloaded from this release.
 
 To publish locally on a Mac with the .NET 10 SDK and Xcode command-line tools installed,
 run this from `src`:

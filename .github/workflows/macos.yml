@@ -28,8 +28,9 @@ jobs:
             -r osx-arm64 -p:TargetFrameworks=net10.0-desktop \
             --self-contained true -p:Optimize=true -p:PublishTrimmed=false \
             -p:PackageFormat=app -o "$RUNNER_TEMP/sefirah-publish"
-      - name: Check and archive app bundle
+      - name: Build and install the macOS package
         run: |
+          set -euo pipefail
           shopt -s nullglob
           bundles=("$RUNNER_TEMP/sefirah-publish/"*.app)
           test "${#bundles[@]}" -eq 1
@@ -38,9 +39,32 @@ jobs:
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Contents/Info.plist")
           test -x "$bundle/Contents/MacOS/$executable"
           lipo "$bundle/Contents/MacOS/$executable" -verify_arch arm64
-          ditto -c -k --keepParent "$bundle" "$RUNNER_TEMP/Sefirah-osx-arm64.zip"
+          codesign --force --deep --sign - "$bundle"
+          codesign --verify --deep --strict "$bundle"
+          installer_path="$RUNNER_TEMP/Sefirah-macOS-arm64.pkg"
+          productbuild --component "$bundle" /Applications "$installer_path"
+          sudo installer -pkg "$installer_path" -target /
+          installed_bundle="/Applications/$(basename "$bundle")"
+          codesign --verify --deep --strict "$installed_bundle"
+          test -x "$installed_bundle/Contents/MacOS/$executable"
+          lipo "$installed_bundle/Contents/MacOS/$executable" -verify_arch arm64
+      - name: Launch the installed app
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/sefirah-launch.log"
+          SEFIRAH_SMOKE_TEST=1 /Applications/Sefirah.app/Contents/MacOS/Sefirah > "$log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat "$log"' EXIT
+          for ((attempt=0; attempt<45; attempt++)); do
+            if grep -qF 'Sefirah startup complete' "$log"; then
+              exit 0
+            fi
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
-          name: Sefirah-osx-arm64
-          path: ${{ runner.temp }}/Sefirah-osx-arm64.zip
+          name: Sefirah-macOS-arm64
+          path: ${{ runner.temp }}/Sefirah-macOS-arm64.pkg
           if-no-files-found: error
